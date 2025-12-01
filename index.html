@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Birds - Find Your Perfect Match</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .page {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        h1 {
+            color: #ff6b6b;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        h2 {
+            color: #4a4a4a;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        p {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        .btn:hover {
+            background: #ff5252;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a4a4a;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e1e5eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #ff6b6b;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+        }
+        
+        .photo-upload {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .photo-box {
+            flex: 1;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .photo-box:hover {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+        
+        .photo-box i {
+            font-size: 2rem;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+        
+        .interests-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .interest-tag {
+            background: #f1f3f5;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        
+        .interest-tag.selected {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #ff6b6b;
+            width: 20%;
+            transition: width 0.5s ease;
+        }
+        
+        .profile-preview {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .profile-photos {
+            display: flex;
+            gap: 15px;
+            margin-right: 20px;
+        }
+        
+        .profile-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .profile-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .detail-item {
+            margin-bottom: 10px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .matches-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .match-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .match-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .match-photo {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .match-info {
+            padding: 20px;
+        }
+        
+        .match-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .match-details {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .match-interests {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .match-interest {
+            background: #ffeaea;
+            color: #ff6b6b;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .match-percentage {
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            margin-top: 15px;
+            display: inline-block;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .page {
+                padding: 25px;
+            }
+            
+            .matches-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .photo-upload {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1: Landing Page -->
+        <div class="page active" id="page1">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h1>Love Birds</h1>
+            <p>Find your perfect match and start a meaningful connection today</p>
+            <button class="btn" onclick="showPage(2)">Create Account</button>
+        </div>
+        
+        <!-- Page 2: Basic Info & Interests -->
+        <div class="page" id="page2">
+            <div class="progress-bar">
+                <div class="progress" style="width: 20%"></div>
+            </div>
+            <h2>Create Your Profile</h2>
+            <p>Let's start with the basics about you</p>
+            
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+                <label>Upload Photos (2 required)</label>
+                <div class="photo-upload">
+                    <div class="photo-box" onclick="triggerUpload(1)">
+                        <i class="fas fa-camera"></i>
+                        <span>Photo 1</span>
+                    </div>
+                    <div class="photo-box" onclick="triggerUpload(2)">
+                        <i class="fas fa-camera"></i>
+                        <span>Photo 2</span>
+                    </div>
+                </div>
+                <input type="file" id="photoUpload1" style="display: none" onchange="handlePhotoUpload(1)">
+                <input type="file" id="photoUpload2" style="display: none" onchange="handlePhotoUpload(2)">
+            </div>
+            
+            <div class="form-group">
+                <label>Select Your Interests</label>
+                <div class="interests-container">
+                    <div class="interest-tag" onclick="toggleInterest(this)">Music</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Movies</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Reading</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Travel</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Sports</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Cooking</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Gaming</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Art</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Photography</div>
+                    <div class="interest-tag" onclick="toggleInterest(this)">Dancing</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="qualities">Your Qualities</label>
+                <input type="text" id="qualities" placeholder="e.g. Adventurous, Kind, Funny">
+            </div>
+            
+            <div class="form-group">
+                <label for="bio">Your Bio</label>
+                <textarea id="bio" rows="4" placeholder="Tell others about yourself..."></textarea>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="showPage(1)">Back</button>
+                <button class="btn" onclick="savePage2Data(); showPage(3)">Continue</button>
+            </div>
+        </div>
+        
+        <!-- Page 3: Detailed Information -->
+        <div class="page" id="page3">
+            <div class="progress-bar">
+                <div class="progress" style="width: 40%"></div>
+            </div>
+            <h2>More About You</h2>
+            <p>Help us find your perfect match with these details</p>
+            
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender">
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" min="18" max="100" placeholder="Your age">
+            </div>
+            
+            <div class="form-group">
+                <label for="work">Occupation</label>
+                <input type="text" id="work" placeholder="What do you do?">
+            </div>
+            
+            <div class="form-group">
+                <label for="height">Height</label>
+                <input type="text" id="height" placeholder="e.g. 5'8'' or 175cm">
+            </div>
+            
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" placeholder="Where do you live?">
+            </div>
+            
+            <div class="form-group">
+                <label for="relationship">Looking For</label>
+                <select id="relationship">
+                    <option value="">What are you looking for?</option>
+                    <option value="serious">Serious Relationship</option>
+                    <option value="casual">Casual Dating</option>
+                    <option value="friendship">Friendship</option>
+                    <option value="not-sure">Not Sure Yet</option>
+                </select>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="showPage(2)">Back</button>
+                <button class="btn" onclick="savePage3Data(); showPage(4)">Continue</button>
+            </div>
+        </div>
+        
+        <!-- Page 4: Profile Preview -->
+        <div class="page" id="page4">
+            <div class="progress-bar">
+                <div class="progress" style="width: 60%"></div>
+            </div>
+            <h2>Profile Preview</h2>
+            <p>Review your information before we find your matches</p>
+            
+            <div class="profile-preview">
+                <div class="profile-header">
+                    <div class="profile-photos">
+                        <img src="" alt="Profile Photo 1" class="profile-photo" id="previewPhoto1">
+                        <img src="" alt="Profile Photo 2" class="profile-photo" id="previewPhoto2">
+                    </div>
+                    <div>
+                        <div class="profile-name" id="previewName"></div>
+                        <div id="previewAgeGender"></div>
+                    </div>
+                </div>
+                
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Occupation:</span>
+                        <span id="previewWork"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Height:</span>
+                        <span id="previewHeight"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Location:</span>
+                        <span id="previewLocation"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Looking For:</span>
+                        <span id="previewRelationship"></span>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <span class="detail-label">Qualities:</span>
+                    <span id="previewQualities"></span>
+                </div>
+                
+                <div class="detail-item">
+                    <span class="detail-label">Bio:</span>
+                    <span id="previewBio"></span>
+                </div>
+                
+                <div class="detail-item">
+                    <span class="detail-label">Interests:</span>
+                    <div class="interests-container" id="previewInterests"></div>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="showPage(3)">Back</button>
+                <button class="btn" onclick="showPage(5)">Find Matches</button>
+            </div>
+        </div>
+        
+        <!-- Page 5: Matches -->
+        <div class="page" id="page5">
+            <div class="progress-bar">
+                <div class="progress" style="width: 100%"></div>
+            </div>
+            <h2>Your Matches</h2>
+            <p>We found these people who share your interests</p>
+            
+            <div class="matches-container" id="matchesContainer">
+                <!-- Matches will be dynamically inserted here -->
+            </div>
+            
+            <div class="navigation">
+                <button class="btn btn-secondary" onclick="showPage(4)">Back</button>
+                <button class="btn" onclick="alert('Premium feature - Upgrade to message your matches!')">Upgrade to Message</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User data object to store all form inputs
+        const userData = {
+            name: '',
+            photos: ['', ''],
+            interests: [],
+            qualities: '',
+            bio: '',
+            gender: '',
+            age: '',
+            work: '',
+            height: '',
+            location: '',
+            relationship: ''
+        };
+        
+        // Sample matches data
+        const sampleMatches = [
+            {
+                name: 'Emma Johnson',
+                age: 28,
+                gender: 'female',
+                work: 'Graphic Designer',
+                location: 'New York',
+                photo: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
+                interests: ['Music', 'Art', 'Travel'],
+                matchPercentage: 92
+            },
+            {
+                name: 'Sophia Williams',
+                age: 26,
+                gender: 'female',
+                work: 'Teacher',
+                location: 'Chicago',
+                photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
+                interests: ['Reading', 'Travel', 'Photography'],
+                matchPercentage: 85
+            },
+            {
+                name: 'Olivia Brown',
+                age: 30,
+                gender: 'female',
+                work: 'Marketing Manager',
+                location: 'Los Angeles',
+                photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
+                interests: ['Movies', 'Cooking', 'Sports'],
+                matchPercentage: 78
+            },
+            {
+                name: 'Ava Jones',
+                age: 27,
+                gender: 'female',
+                work: 'Software Engineer',
+                location: 'San Francisco',
+                photo: 'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60',
+                interests: ['Gaming', 'Music', 'Art'],
+                matchPercentage: 95
+            }
+        ];
+        
+        // Function to show specific page and hide others
+        function showPage(pageNumber) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the requested page
+            document.getElementById(`page${pageNumber}`).classList.add('active');
+            
+            // If showing page 4, update the preview
+            if (pageNumber === 4) {
+                updateProfilePreview();
+            }
+            
+            // If showing page 5, display matches
+            if (pageNumber === 5) {
+                displayMatches();
+            }
+        }
+        
+        // Function to trigger file upload
+        function triggerUpload(photoNumber) {
+            document.getElementById(`photoUpload${photoNumber}`).click();
+        }
+        
+        // Function to handle photo upload (simulated)
+        function handlePhotoUpload(photoNumber) {
+            const fileInput = document.getElementById(`photoUpload${photoNumber}`);
+            const file = fileInput.files[0];
+            
+            if (file) {
+                // In a real app, you would upload to server
+                // For demo, we'll just store a placeholder
+                userData.photos[photoNumber - 1] = URL.createObjectURL(file);
+                
+                // Update the photo box to show preview
+                const photoBoxes = document.querySelectorAll('.photo-box');
+                photoBoxes[photoNumber - 1].innerHTML = `<img src="${userData.photos[photoNumber - 1]}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
+            }
+        }
+        
+        // Function to toggle interest selection
+        function toggleInterest(element) {
+            element.classList.toggle('selected');
+            
+            const interest = element.textContent;
+            if (element.classList.contains('selected')) {
+                userData.interests.push(interest);
+            } else {
+                userData.interests = userData.interests.filter(item => item !== interest);
+            }
+        }
+        
+        // Function to save data from page 2
+        function savePage2Data() {
+            userData.name = document.getElementById('name').value;
+            userData.qualities = document.getElementById('qualities').value;
+            userData.bio = document.getElementById('bio').value;
+            
+            // In a real application, you would send this data to your server
+            console.log('Page 2 data saved:', userData);
+        }
+        
+        // Function to save data from page 3
+        function savePage3Data() {
+            userData.gender = document.getElementById('gender').value;
+            userData.age = document.getElementById('age').value;
+            userData.work = document.getElementById('work').value;
+            userData.height = document.getElementById('height').value;
+            userData.location = document.getElementById('location').value;
+            userData.relationship = document.getElementById('relationship').value;
+            
+            // In a real application, you would send this data to your server
+            console.log('Page 3 data saved:', userData);
+        }
+        
+        // Function to update the profile preview on page 4
+        function updateProfilePreview() {
+            document.getElementById('previewName').textContent = userData.name;
+            document.getElementById('previewAgeGender').textContent = `${userData.age} • ${userData.gender}`;
+            document.getElementById('previewWork').textContent = userData.work;
+            document.getElementById('previewHeight').textContent = userData.height;
+            document.getElementById('previewLocation').textContent = userData.location;
+            document.getElementById('previewRelationship').textContent = userData.relationship;
+            document.getElementById('previewQualities').textContent = userData.qualities;
+            document.getElementById('previewBio').textContent = userData.bio;
+            
+            // Update photos if available
+            if (userData.photos[0]) {
+                document.getElementById('previewPhoto1').src = userData.photos[0];
+            }
+            if (userData.photos[1]) {
+                document.getElementById('previewPhoto2').src = userData.photos[1];
+            }
+            
+            // Update interests
+            const interestsContainer = document.getElementById('previewInterests');
+            interestsContainer.innerHTML = '';
+            userData.interests.forEach(interest => {
+                const interestElement = document.createElement('div');
+                interestElement.className = 'interest-tag selected';
+                interestElement.textContent = interest;
+                interestsContainer.appendChild(interestElement);
+            });
+        }
+        
+        // Function to display matches on page 5
+        function displayMatches() {
+            const matchesContainer = document.getElementById('matchesContainer');
+            matchesContainer.innerHTML = '';
+            
+            // Filter matches based on gender and interests
+            const userGender = userData.gender;
+            const userInterests = userData.interests;
+            
+            // In a real app, this would be done on the server
+            const filteredMatches = sampleMatches.filter(match => {
+                // Only show opposite gender matches
+                if (userGender === 'male' && match.gender !== 'female') return false;
+                if (userGender === 'female' && match.gender !== 'male') return false;
+                
+                // Check for at least one common interest
+                const commonInterests = match.interests.filter(interest => 
+                    userInterests.includes(interest)
+                );
+                
+                return commonInterests.length > 0;
+            });
+            
+            // If no matches found, show message
+            if (filteredMatches.length === 0) {
+                matchesContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; grid-column: 1 / -1;">
+                        <i class="fas fa-search" style="font-size: 3rem; color: #ccc; margin-bottom: 20px;"></i>
+                        <h3>No matches found yet</h3>
+                        <p>Try updating your interests to find better matches</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Display matches
+            filteredMatches.forEach(match => {
+                const matchElement = document.createElement('div');
+                matchElement.className = 'match-card';
+                
+                // Calculate common interests
+                const commonInterests = match.interests.filter(interest => 
+                    userInterests.includes(interest)
+                );
+                
+                matchElement.innerHTML = `
+                    <img src="${match.photo}" alt="${match.name}" class="match-photo">
+                    <div class="match-info">
+                        <div class="match-name">${match.name}, ${match.age}</div>
+                        <div class="match-details">${match.work} • ${match.location}</div>
+                        <div class="match-interests">
+                            ${commonInterests.map(interest => 
+                                `<div class="match-interest">${interest}</div>`
+                            ).join('')}
+                        </div>
+                        <div class="match-percentage">${match.matchPercentage}% Match</div>
+                    </div>
+                `;
+                
+                matchesContainer.appendChild(matchElement);
+            });
+        }
+    </script>
+</body>
+</html>
